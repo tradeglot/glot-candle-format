@@ -49,7 +49,7 @@ Bar times must be whole milliseconds, because the VM's `time` is in milliseconds
 
 ## 4. Manifest
 
-`manifest.json` validates against [manifest.schema.json](manifest.schema.json). It holds: format version (`glot-candle-format/1.0`), dataset id and version, data license and source, one entry per symbol (canonical symbol, `priceBasis` `bid` or `last`, `volumeKind`, `priceScale`, `tickSize`, `contractSize`, `currency`, `session` string in the Glot session syntax, `timeZone`, `adjustment`), and one entry per file (path, SHA-256, row count, first and last time).
+`manifest.json` validates against [manifest.schema.json](../schema/manifest.schema.json). It holds: format version (`glot-candle-format/1.0`), dataset id and version, data license and source, one entry per symbol (canonical symbol, `priceBasis` `bid` or `last`, `volumeKind`, `priceScale`, `tickSize`, `contractSize`, `currency`, `session` string in the Glot session syntax, `timeZone`, `adjustment`), and one entry per file (path, SHA-256, row count, first and last time).
 
 `datasetHash` is the SHA-256 of the RFC 8785 canonical JSON of the `files` array. It goes into the run contract of the Glot Engine Protocol (§8), so a backtest names the exact data it used.
 
