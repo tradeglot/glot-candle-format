@@ -1,0 +1,26 @@
+[project]
+name = "glot-candle-format"
+version = "0.1.0"
+description = "Reference reader and writer for Glot Candle Format 1.0 (draft)"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = ["pyarrow>=19", "jsonschema>=4.23"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = { "" = "python" }
+packages = ["glot_candle_format"]
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]
+pythonpath = ["python"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110

@@ -1,0 +1,33 @@
+{
+  "format": "glot-candle-format/1.0",
+  "dataset": "synthetic-gold-m15",
+  "version": "1",
+  "license": "CC0-1.0",
+  "source": "Synthetic random walk generated for format examples; not market data",
+  "symbols": [
+    {
+      "symbol": "TG:FX:XAUUSD",
+      "priceBasis": "bid",
+      "volumeKind": "tick",
+      "priceScale": 2,
+      "tickSize": "0.01",
+      "contractSize": "100",
+      "currency": "USD",
+      "timeZone": "UTC",
+      "adjustment": "none"
+    }
+  ],
+  "files": [
+    {
+      "path": "FX/XAUUSD/M15/2025.parquet",
+      "symbol": "TG:FX:XAUUSD",
+      "kind": "bars",
+      "timeframe": "M15",
+      "sha256": "sha256:8db8ddaa52767a53ed4f512488a4ea928de4580a826b3410360160b02aa264da",
+      "rows": 96,
+      "from": 1735776000000,
+      "to": 1735861500000
+    }
+  ],
+  "datasetHash": "sha256:fc0a099e5dc9718ca6f43266a2b36bf90bb6f1fc70241c6b07620e4d0d3d2ac0"
+}
