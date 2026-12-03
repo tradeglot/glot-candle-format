@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tradeglot.com/glot-candle-format/1.0/manifest.schema.json",
+  "title": "Glot Candle Format 1.0 dataset manifest",
+  "description": "Draft 0.1. Spec: spec/glot-candle-format-1.0.md.",
+  "type": "object",
+  "required": [
+    "format",
+    "dataset",
+    "version",
+    "license",
+    "source",
+    "symbols",
+    "files",
+    "datasetHash"
+  ],
+  "properties": {
+    "format": {
+      "const": "glot-candle-format/1.0"
+    },
+    "dataset": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "version": {
+      "type": "string"
+    },
+    "license": {
+      "type": "string",
+      "description": "SPDX identifier or LicenseRef-<name>; LicenseRef-user-import for user imports"
+    },
+    "source": {
+      "type": "string"
+    },
+    "symbols": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "priceBasis",
+          "volumeKind",
+          "priceScale",
+          "tickSize",
+          "currency",
+          "timeZone"
+        ],
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "pattern": "^(TG:(FX|CR|IX|CM|BD):[A-Z0-9._-]+|TG:EQ:[A-Z0-9]+:[A-Z0-9._-]+|TG:FU:[A-Z0-9]+:[A-Z0-9]+[FGHJKMNQUVXZ][0-9]{2})$"
+          },
+          "priceBasis": {
+            "enum": [
+              "bid",
+              "last"
+            ]
+          },
+          "volumeKind": {
+            "enum": [
+              "tick",
+              "real"
+            ]
+          },
+          "priceScale": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18
+          },
+          "tickSize": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]+)?$"
+          },
+          "contractSize": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]+)?$"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{3,5}$"
+          },
+          "session": {
+            "type": "string",
+            "description": "Glot session string syntax (data-and-trading.md §3.1)"
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "IANA zone for D1/W1/MN1 anchoring; UTC by default"
+          },
+          "adjustment": {
+            "enum": [
+              "none",
+              "splits",
+              "splits_dividends"
+            ],
+            "default": "none"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "symbol",
+          "kind",
+          "sha256",
+          "rows",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^(FX|CR|EQ|IX|CM|FU|BD)/[A-Za-z0-9._/-]+/((S|M|H|D|W|MN)[0-9]+|ticks)/[0-9]{4}(-[0-9]{2})?\\.parquet$"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "bars",
+              "ticks"
+            ]
+          },
+          "timeframe": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "from": {
+            "type": "integer",
+            "description": "First row time, Unix ms UTC"
+          },
+          "to": {
+            "type": "integer",
+            "description": "Last row time, Unix ms UTC"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "datasetHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false
+}
