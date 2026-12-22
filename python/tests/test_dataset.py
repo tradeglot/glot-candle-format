@@ -45,7 +45,7 @@ def test_build_splits_by_year_and_checks_clean(tmp_path):
                       "LicenseRef-user-import", "test")
     assert [f["path"] for f in m["files"]] == ["FX/XAUUSD/M15/2024.parquet", "FX/XAUUSD/M15/2025.parquet"]
     assert [f["rows"] for f in m["files"]] == [1, 2]
-    assert m["datasetHash"] == dataset_hash(m["files"])
+    assert m["datasetHash"] == dataset_hash(m["files"], [GOLD])
     assert check_dataset(tmp_path) == []
 
 
@@ -55,16 +55,28 @@ def test_check_finds_a_changed_file(tmp_path):
     manifest["files"][0]["rows"] = 5
     (tmp_path / "manifest.json").write_text(json.dumps(manifest))
     problems = check_dataset(tmp_path)
-    assert "datasetHash does not match the files array" in problems
+    assert "datasetHash does not match files and symbols" in problems
     assert any("1 rows, manifest says 5" in p for p in problems)
 
 
 def test_dataset_hash_ignores_key_order_and_refuses_floats():
     a = [{"path": "x", "rows": 1}]
     b = [{"rows": 1, "path": "x"}]
-    assert dataset_hash(a) == dataset_hash(b)
+    assert dataset_hash(a, [GOLD]) == dataset_hash(b, [dict(reversed(GOLD.items()))])
     with pytest.raises(ValueError):
-        dataset_hash([{"rows": 1.5}])
+        dataset_hash([{"rows": 1.5}], [GOLD])
+
+
+def test_dataset_hash_covers_how_prices_are_read():
+    files = [{"path": "x", "rows": 1}]
+    assert dataset_hash(files, [GOLD]) != dataset_hash(files, [dict(GOLD, priceScale=3)])
+
+
+def test_dataset_hash_vector():
+    """A fixed value other implementations can check against (spec §4)."""
+    files = [{"path": "FX/XAUUSD/M15/2025.parquet", "symbol": "TG:FX:XAUUSD", "kind": "bars",
+              "timeframe": "M15", "sha256": "sha256:" + "0" * 64, "rows": 1, "from": 0, "to": 0}]
+    assert dataset_hash(files, [GOLD]) == "sha256:6fb9388e919629a80c53ed634ccadd01aa9659c24c66929bdc3f18da7dcadcf6"
 
 
 def test_command_line_build_and_check(tmp_path, capsys):

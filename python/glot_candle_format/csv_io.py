@@ -16,6 +16,20 @@ def parse_time(text: str) -> int:
     return int(dt.astimezone(timezone.utc).timestamp() * 1000)
 
 
+def read_csv_ticks(text: str) -> list[dict]:
+    """Ticks with the columns of spec §3; empty cells are absent values."""
+    rows = []
+    for rec in csv.DictReader(io.StringIO(text)):
+        row: dict = {"time": parse_time(rec["time"])}
+        for c in ("bid", "ask", "last"):
+            if (rec.get(c) or "").strip():
+                row[c] = rec[c].strip()
+        if (rec.get("volume") or "").strip():
+            row["volume"] = float(rec["volume"])
+        rows.append(row)
+    return rows
+
+
 def read_csv_bars(text: str) -> list[dict]:
     rows = []
     for rec in csv.DictReader(io.StringIO(text)):

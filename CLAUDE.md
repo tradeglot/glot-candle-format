@@ -17,10 +17,11 @@ Open Glot Candle Format (TradeGlot Standard TGS-8): the spec, the manifest JSON 
 | `schema/` | `manifest.schema.json` | none |
 | `python/glot_candle_format/paths.py`, `prices.py` | Canonical symbol paths; exact scaled prices | none |
 | `python/glot_candle_format/manifest.py` | Schema validation, RFC 8785 canonical JSON, `datasetHash` | jsonschema |
-| `python/glot_candle_format/bars.py`, `csv_io.py` | Parquet bar files; CSV interchange | pyarrow |
+| `python/glot_candle_format/bars.py`, `ticks.py`, `csv_io.py` | Parquet bar and tick files; CSV interchange | pyarrow |
 | `python/glot_candle_format/dataset.py`, `__main__.py` | Build and check whole datasets; command line | the modules above |
 
 ## Rules
+- 1.0 is released: 1.x only adds (spec §7), and every change goes in `CHANGELOG.md`.
 - Spec, schema and library change together; the example dataset must keep checking clean.
 - Prices never pass through floats: decimal strings in, scaled integers stored, `Decimal` out.
 - Example data is synthetic and says so; never commit market data without a license that allows it.

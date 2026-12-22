@@ -37,6 +37,8 @@ def canonical_json(value) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
 
 
-def dataset_hash(files: list[dict]) -> str:
-    """SHA-256 of the canonical JSON of the manifest `files` array."""
-    return "sha256:" + hashlib.sha256(canonical_json(files)).hexdigest()
+def dataset_hash(files: list[dict], symbols: list[dict]) -> str:
+    """SHA-256 of the canonical JSON of `{"files": ..., "symbols": ...}` from the manifest: the
+    stored rows and everything that decides how they are read, such as `priceScale`."""
+    body = canonical_json({"files": files, "symbols": symbols})
+    return "sha256:" + hashlib.sha256(body).hexdigest()
