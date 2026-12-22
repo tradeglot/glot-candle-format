@@ -3,7 +3,7 @@
 import re
 
 CLASSES = {"FX", "CR", "EQ", "IX", "CM", "FU", "BD"}
-TIMEFRAME_RE = re.compile(r"^(M|H|D|W|MN)[0-9]+$")
+TIMEFRAME_RE = re.compile(r"^(M|H|D|W|MN)[1-9][0-9]*$")
 
 
 def symbol_path(symbol: str) -> str:

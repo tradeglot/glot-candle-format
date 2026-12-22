@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tradeglot.com/glot-candle-format/1.0/manifest.schema.json",
   "title": "Glot Candle Format 1.0 dataset manifest",
-  "description": "Draft 0.1. Spec: spec/glot-candle-format-1.0.md.",
+  "description": "Spec: spec/glot-candle-format-1.0.md.",
   "type": "object",
   "required": [
     "format",
@@ -117,7 +117,8 @@
         "properties": {
           "path": {
             "type": "string",
-            "pattern": "^(FX|CR|EQ|IX|CM|FU|BD)/[A-Za-z0-9._/-]+/((S|M|H|D|W|MN)[0-9]+|ticks)/[0-9]{4}(-[0-9]{2})?\\.parquet$"
+            "pattern": "^(FX|CR|EQ|IX|CM|FU|BD)(/[A-Za-z0-9_-][A-Za-z0-9._-]*)+/((M|H|D|W|MN)[1-9][0-9]*/[0-9]{4}|ticks/[0-9]{4}-(0[1-9]|1[0-2]))\\.parquet$",
+            "description": "Relative path of spec §1; no segment starts with a dot, so a path never leaves the dataset folder"
           },
           "symbol": {
             "type": "string"
@@ -129,7 +130,9 @@
             ]
           },
           "timeframe": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^(M|H|D|W|MN)[1-9][0-9]*$",
+            "description": "Bars only"
           },
           "sha256": {
             "type": "string",
@@ -148,7 +151,27 @@
             "description": "Last row time, Unix ms UTC"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "properties": {
+              "kind": {
+                "const": "bars"
+              }
+            },
+            "required": [
+              "timeframe"
+            ]
+          },
+          {
+            "properties": {
+              "kind": {
+                "const": "ticks"
+              },
+              "timeframe": false
+            }
+          }
+        ]
       }
     },
     "datasetHash": {
