@@ -63,6 +63,8 @@ A column that the basis does not require may be left out or hold nulls.
 
 For import and export, a CSV with a header row uses the same column names. Prices in CSV are decimal strings in international format without thousands separators (`4116.40`), times are ISO 8601 UTC (`2026-01-02T00:00:00Z`) or Unix milliseconds. MT5 history export columns (`<DATE> <TIME> <OPEN> ...`) are mapped by the importer (Engine Protocol `data/import`) and the user confirms the time zone of the source.
 
+Binance public kline files (12 columns, open time in Unix milliseconds or, in newer spot files, microseconds) are mapped by the reference library (`--input-format binance`): open time becomes `time`, the base-asset volume becomes `volume` with `volumeKind` `real`, and the trade count becomes `tick_count`. Their price basis is `last`.
+
 ## 7. Versions
 
 `format` in the manifest names the version. 1.x only adds optional columns, optional manifest fields and new enum values, and never changes a path or the meaning of a column; anything else is 2.0. A reader ignores columns it does not know. A manifest with a field that the reader's schema does not know was written for a later 1.x: the reader says so instead of guessing.
