@@ -4,13 +4,16 @@
   python -m glot_candle_format build --csv BARS.csv --out DIR --dataset ID --symbol TG:FX:XAUUSD \
       --timeframe M15 --price-scale 2 --tick-size 0.01 --currency USD --license LicenseRef-user-import
   python -m glot_candle_format build --ticks ...   (CSV ticks; no --timeframe)
+  python -m glot_candle_format build --input-format binance --csv BTCUSDT-1h-2026-11.csv ... \
+      --symbol TG:CR:BTCUSDT --timeframe H1 --price-scale 2 --tick-size 0.01 --currency USDT \
+      --price-basis last --volume-kind real   (Binance public kline files)
   python -m glot_candle_format check DIR
 """
 import argparse
 import sys
 from pathlib import Path
 
-from .csv_io import read_csv_bars, read_csv_ticks
+from .csv_io import read_binance_klines, read_csv_bars, read_csv_ticks
 from .dataset import build_dataset, build_tick_dataset, check_dataset
 
 
@@ -28,6 +31,8 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--volume-kind", default="tick", choices=["tick", "real"])
     b.add_argument("--time-zone", default="UTC")
     b.add_argument("--source", default="CSV import")
+    b.add_argument("--input-format", default="gcf", choices=["gcf", "binance"],
+                   help="gcf: CSV with the spec's column names; binance: Binance kline CSV")
     c = sub.add_parser("check")
     c.add_argument("dir")
     a = ap.parse_args(argv)
@@ -45,7 +50,8 @@ def main(argv: list[str] | None = None) -> int:
         rows, unit = read_csv_ticks(text), "ticks"
         m = build_tick_dataset(out, a.dataset, symbol, rows, a.license, a.source)
     else:
-        rows, unit = read_csv_bars(text), "bars"
+        reader = read_binance_klines if a.input_format == "binance" else read_csv_bars
+        rows, unit = reader(text), "bars"
         m = build_dataset(out, a.dataset, symbol, a.timeframe, rows, a.license, a.source)
     print(f"wrote {sum(f['rows'] for f in m['files'])} {unit} in {len(m['files'])} files, {m['datasetHash']}")
     return 0

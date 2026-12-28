@@ -41,3 +41,34 @@ def read_csv_bars(text: str) -> list[dict]:
                 row[c] = int(rec[c])
         rows.append(row)
     return rows
+
+
+BINANCE_KLINE_COLUMNS = ("open_time", "open", "high", "low", "close", "volume", "close_time",
+                         "quote_volume", "count", "taker_buy_volume", "taker_buy_quote_volume",
+                         "ignore")
+
+
+def _binance_time(text: str) -> int:
+    """Binance kline open time -> Unix milliseconds. Spot files from 2025 on use microseconds."""
+    value = int(text.strip())
+    return value // 1000 if value >= 10**14 else value
+
+
+def read_binance_klines(text: str) -> list[dict]:
+    """Bars from a Binance public kline CSV (the files at data.binance.vision, or REST klines
+    saved as CSV): 12 columns, with or without a header row. Volume is the base-asset volume
+    (real volume); `count` becomes `tick_count`. Prices stay decimal strings."""
+    rows = []
+    for rec in csv.reader(io.StringIO(text)):
+        if not rec or not rec[0].strip():
+            continue
+        if not rec[0].strip().isdigit():  # header row
+            continue
+        if len(rec) < 9:
+            raise ValueError(f"expected 12 Binance kline columns, got {len(rec)}: {rec!r}")
+        row = {"time": _binance_time(rec[0]), "volume": float(rec[5])}
+        for i, c in enumerate(("open", "high", "low", "close"), start=1):
+            row[c] = rec[i].strip()
+        row["tick_count"] = int(rec[8])
+        rows.append(row)
+    return rows
